@@ -118,6 +118,56 @@
 
           <p id="data-warning" class="data-warning" hidden>—</p>
 
+          <section class="market-context" aria-labelledby="market-context-title">
+            <h2 id="market-context-title">시장 수급과 비중</h2>
+
+            <details class="disclosure context-disclosure">
+              <summary>
+                <span>고래 주소 BTC 보유량<span class="context-note">1,000~10,000 BTC 주소 잔액 추이</span></span>
+                <img class="disclosure-mark" src="vendor/plus.svg" alt="" />
+              </summary>
+              <div class="disclosure-body">
+                <p>잔액이 이 범위에 속하는 주소의 BTC 합계입니다. 거래소·수탁 주소와 구간 이동이 섞여 있어, 보유량 변화만으로 고래의 매수나 매도를 확인할 수 없습니다.</p>
+                <p class="context-source"><a href="https://charts.bgeometrics.com/distribution_coin_whale_dark.html" target="_blank" rel="noopener noreferrer">BGeometrics 원본 차트 열기</a></p>
+                <iframe class="context-frame" title="BGeometrics 1,000~10,000 BTC 주소의 보유량 변화" src="https://charts.bgeometrics.com/graphics/distribution_coin_whale_dark.html" loading="lazy" allowfullscreen></iframe>
+              </div>
+            </details>
+
+            <details id="stablecoin-panel" class="disclosure context-disclosure">
+              <summary>
+                <span>스테이블코인 시총<span id="stablecoin-note" class="context-note">일별 관측값 불러오는 중</span></span>
+                <img class="disclosure-mark" src="vendor/plus.svg" alt="" />
+              </summary>
+              <div class="disclosure-body">
+                <p>법정화폐에 연동된 스테이블코인 유통량을 액면가로 평가한 합계입니다. 달러로 환산하며 일시적인 디페깅 가격은 반영하지 않습니다.</p>
+                <div id="stablecoin-chart-wrap" class="chart-wrap context-chart" hidden>
+                  <canvas id="stablecoin-chart" role="img" aria-label="스테이블코인 시총 일별 추이" aria-describedby="stablecoin-chart-summary"></canvas>
+                </div>
+                <div class="chart-footer">
+                  <p id="stablecoin-chart-summary" class="chart-summary"></p>
+                  <div id="stablecoin-range" class="range-tabs" role="group" aria-label="스테이블코인 시총 조회 기간" hidden>
+                    <button type="button" data-stable-range="1" aria-pressed="false">1년</button>
+                    <button type="button" data-stable-range="3" aria-pressed="true">3년</button>
+                    <button type="button" data-stable-range="all" aria-pressed="false">전체</button>
+                  </div>
+                </div>
+                <p class="context-source">출처 <a href="https://stablecoinbeat.com/charts/market-cap/" target="_blank" rel="noopener noreferrer">IDMS Stablecoin Beat · par-supply</a><span id="stablecoin-published"></span> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · 완료 일자만 표시</p>
+              </div>
+            </details>
+
+            <details class="disclosure context-disclosure">
+              <summary>
+                <span>비트코인 도미넌스<span class="context-note">전체 암호자산 시총에서 BTC가 차지하는 비중</span></span>
+                <img class="disclosure-mark" src="vendor/plus.svg" alt="" />
+              </summary>
+              <div class="disclosure-body">
+                <p>비중이 오르더라도 BTC 가격이 함께 오른다는 뜻은 아닙니다. 다른 코인의 시총이 더 빠르게 줄어도 높아질 수 있습니다.</p>
+                <p class="context-source"><a href="https://charts.bgeometrics.com/bitcoin_dominance_g_dark.html" target="_blank" rel="noopener noreferrer">BGeometrics 원본 차트 열기</a></p>
+                <iframe class="context-frame" title="BGeometrics BTC 시가총액 도미넌스 추이" src="https://charts.bgeometrics.com/reports/bitcoin_dominance_g.html" loading="lazy" allowfullscreen></iframe>
+              </div>
+            </details>
+          </section>
+
           <section class="details-section" aria-label="상세 지표와 데이터 안내">
             <details class="disclosure">
               <summary>지표 자세히 보기<img class="disclosure-mark" src="vendor/plus.svg" alt="" /></summary>
@@ -138,7 +188,8 @@
                 <p id="help">가격은 미국 달러(USD) 기준입니다. 바이낸스의 USDT 거래 가격과는 차이가 있을 수 있습니다. 지표는 시장 상태를 설명하며, 매수 점수나 매수·매도 판단을 제공하지 않습니다.</p>
                 <p>MVRV는 가격과 코인의 마지막 이동가격 기반 추정 원가를 비교합니다. RSI는 30 미만·70 초과를 과매도·과매수 참고 구간으로 표시합니다. 해시리본은 채굴 환경을 관찰하며 가격 반전을 확정하지 않습니다.</p>
                 <p>최고가 대비 하락률은 수집된 일별 기준가의 최고값 기준이며 장중 최고가와 다릅니다. 주·월 지표는 완료된 기간만 사용합니다.</p>
-                <dl class="source-date"><dt>데이터 갱신</dt><dd id="source-date">—</dd></dl>
+                <dl class="source-date"><dt>가격 데이터 갱신</dt><dd id="source-date">—</dd></dl>
+                <p>가격 차트와 스테이블코인 데이터는 매일 한국시간 오전 11시 17분에 갱신하도록 예약되어 있습니다. 고래 주소와 도미넌스 차트는 BGeometrics가 일별로 갱신합니다.</p>
                 <h3 class="source-heading">데이터 출처</h3>
                 <ul id="source-links" class="source-links"></ul>
               </div>

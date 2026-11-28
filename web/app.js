@@ -2,6 +2,9 @@
   'use strict';
   let snapshot;
   let chart;
+  let stablecoinHistory;
+  let stablecoinChart;
+  let stablecoinRange = '3';
   const state = { asset: 'btc', period: 'weekly', range: '3' };
   const $ = id => document.getElementById(id);
   const finite = value => typeof value === 'number' && Number.isFinite(value);
@@ -19,16 +22,15 @@
     });
   }
 
-  function visibleRows(asset) {
-    const rows = asset[state.period];
-    if (state.range === 'all' || !rows.length) return rows;
+  function recentRows(rows, years) {
+    if (years === 'all' || !rows.length) return rows;
     const start = new Date(`${rows.at(-1).date}T00:00:00Z`);
-    start.setUTCFullYear(start.getUTCFullYear() - Number(state.range));
+    start.setUTCFullYear(start.getUTCFullYear() - Number(years));
     return rows.filter(row => Date.parse(row.date) >= start.getTime());
   }
 
   function renderChart(asset) {
-    const rows = visibleRows(asset);
+    const rows = recentRows(asset[state.period], state.range);
     const symbol = state.asset.toUpperCase();
     const periodName = { daily: '일봉', weekly: '주봉', monthly: '월봉' }[state.period];
     text('asset-name', symbol);
@@ -38,11 +40,15 @@
       text('chart-summary', '차트 라이브러리를 불러오지 못했습니다. 아래 수치는 확인할 수 있습니다.');
       return;
     }
-    const points = rows.map(row => ({ x: Date.parse(row.date), y: finite(row.price) ? row.price : null, date: row.date }));
     if (chart) chart.destroy();
-    chart = new Chart($('price-chart'), {
+    chart = drawLine('price-chart', rows, 'price', symbol, value => value >= 1000 ? `${(value / 1000).toFixed(0)}k` : value);
+  }
+
+  function drawLine(canvas, rows, field, label, axisLabel) {
+    const points = rows.map(row => ({ x: Date.parse(row.date), y: finite(row[field]) ? row[field] : null, date: row.date }));
+    return new Chart($(canvas), {
       type: 'line',
-      data: { datasets: [{ label: symbol, data: points, borderColor: '#38dfc6', backgroundColor: 'rgba(56,223,198,0.09)', fill: true, borderWidth: 2.2, pointRadius: 0, pointHoverRadius: 4, tension: 0, spanGaps: false }] },
+      data: { datasets: [{ label, data: points, borderColor: '#38dfc6', backgroundColor: 'rgba(56,223,198,0.09)', fill: true, borderWidth: 2.2, pointRadius: 0, pointHoverRadius: 4, tension: 0, spanGaps: false }] },
       options: {
         responsive: true, maintainAspectRatio: false, animation: false, parsing: false,
         interaction: { intersect: false, mode: 'nearest', axis: 'x' },
@@ -54,11 +60,55 @@
         },
         scales: {
           x: { type: 'linear', min: points[0]?.x, max: points.at(-1)?.x, grid: { display: false }, ticks: { color: '#8b9bad', maxTicksLimit: 4, callback: value => new Date(value).getUTCFullYear() }, border: { display: false } },
-          y: { min: 0, grace: '6%', grid: { color: 'rgba(164,182,202,0.13)' }, ticks: { color: '#8b9bad', maxTicksLimit: 5, callback: value => value >= 1000 ? `${(value / 1000).toFixed(0)}k` : value }, border: { display: false } }
+          y: { min: 0, grace: '6%', grid: { color: 'rgba(164,182,202,0.13)' }, ticks: { color: '#8b9bad', maxTicksLimit: 5, callback: axisLabel }, border: { display: false } }
         }
       }
     });
   }
+
+  function renderStablecoinChart() {
+    if (!stablecoinHistory || !$('stablecoin-panel').open || typeof Chart === 'undefined') return;
+    const rows = recentRows(stablecoinHistory, stablecoinRange);
+    text('stablecoin-chart-summary', `${dateText(rows[0].date)}–${dateText(rows.at(-1).date)} · 일별 · USD`);
+    selectButtons('stable-range', stablecoinRange);
+    if (stablecoinChart) stablecoinChart.destroy();
+    stablecoinChart = drawLine('stablecoin-chart', rows, 'cap', '스테이블코인 시총', value => `$${value / 1e9}B`);
+  }
+
+  $('stablecoin-panel').addEventListener('toggle', () => {
+    if (!stablecoinChart) renderStablecoinChart();
+  });
+  document.querySelectorAll('[data-stable-range]').forEach(button => {
+    button.addEventListener('click', () => {
+      stablecoinRange = button.dataset.stableRange;
+      renderStablecoinChart();
+    });
+  });
+  fetch('./stablecoin-data.json').then(response => {
+    if (!response.ok) throw new Error('Cannot read stablecoin history');
+    return response.json();
+  }).then(data => {
+    const rows = data.daily.map(([date, cap]) => ({ date, cap }));
+    const current = last(rows, 'cap');
+    if (!current) throw new Error('No stablecoin data');
+    stablecoinHistory = rows;
+    const comparison = new Date(Date.parse(current.date) - 30 * 86400000).toISOString().slice(0, 10);
+    const prior = rows.find(row => row.date === comparison);
+    let note = `${(current.cap / 1e8).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}억 달러 · ${dateText(current.date)}`;
+    if (finite(prior?.cap) && prior.cap > 0) {
+      const change = current.cap / prior.cap - 1;
+      note += ` · 30일 ${change > 0 ? '+' : ''}${percent(change)}`;
+    }
+    text('stablecoin-note', note);
+    text('stablecoin-published', ` · ${dateText(data.publishedAt.slice(0, 10))} 공표`);
+    if (typeof Chart !== 'undefined') {
+      $('stablecoin-chart-wrap').hidden = false;
+      $('stablecoin-range').hidden = false;
+      renderStablecoinChart();
+    }
+  }).catch(() => {
+    text('stablecoin-note', '자료를 불러오지 못했습니다');
+  });
 
   function addMetric(label, value, status, note) {
     const row = document.createElement('tr');

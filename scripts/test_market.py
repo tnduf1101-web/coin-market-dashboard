@@ -12,6 +12,31 @@ try:
 except ModuleNotFoundError:
     market = None
 
+from refresh_stablecoins import parse_history
+
+
+class StablecoinHistoryTests(unittest.TestCase):
+    def test_daily_values_keep_gaps_and_exclude_todays_open_date(self):
+        source = {
+            "dates": ["2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28"],
+            "total_market_cap_usd": [100, None, 120, 999],
+            "generated": "2026-11-28T05:00:00Z",
+        }
+        result = parse_history(source, date(2026, 11, 28))
+        self.assertEqual(result["daily"], [
+            ["2026-11-25", 100], ["2026-11-26", None], ["2026-11-27", 120],
+        ])
+        self.assertEqual(result["publishedAt"], source["generated"])
+
+    def test_misaligned_date_and_value_arrays_fail_instead_of_truncating(self):
+        source = {
+            "dates": ["2026-11-25", "2026-11-26"],
+            "total_market_cap_usd": [100],
+            "generated": "2026-11-27T05:00:00Z",
+        }
+        with self.assertRaises(ValueError):
+            parse_history(source, date(2026, 11, 28))
+
 
 class MarketTests(unittest.TestCase):
     def setUp(self):

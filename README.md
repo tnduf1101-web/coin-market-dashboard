@@ -9,10 +9,12 @@ BTC·ETH를 1~2년 보유하는 관점에서 일봉·주봉·월봉을 확인하
 - Wilder RSI(14), EMA MACD(12,26,9), 200일 평균, MVRV에서 도출한 실현가격·NUPL, 해시레이트 30/60일 평균, 총발행액 기준 Puell을 계산합니다.
 - 일요일과 월말이 지난 완결 구간만 주봉·월봉 계산에 씁니다. 기간별 RSI와 MACD는 따로 계산합니다.
 - 낙폭은 제공된 이력의 일별 가격 최고치 대비 값이며 장중 최고가 대비 값이 아닙니다.
+- 고래 보유량은 1,000~10,000 BTC 주소가 보유한 BTC 합계를 봅니다. BTC 도미넌스와 함께 BGeometrics가 일별로 갱신하는 원본 차트를 표시합니다. 주소 잔액 변화에는 수탁 이동과 주소의 구간 이동도 포함됩니다.
+- 스테이블코인 시총은 Stablecoin Beat의 par-supply입니다. 법정화폐 연동 자산의 유통 액면가를 달러로 환산한 일별 시계열이며, 화면의 30일 변화율은 정확히 30일 전 공개 관측값이 있을 때 표시합니다.
 
 ## 데이터 갱신
 
-프로젝트 폴더에서 `python scripts/refresh_web.py`를 실행하면 수집 후 웹 데이터까지 갱신합니다. API 키와 추가 Python 패키지는 필요 없습니다. 수집 실패 시 마지막 정상 웹 데이터를 보존합니다.
+프로젝트 폴더에서 `python scripts/refresh_web.py`를 실행하면 가격 및 스테이블코인 데이터를 갱신합니다. API 키와 추가 Python 패키지는 필요 없습니다. 가격 수집이 실패하면 이전 배포가 유지됩니다. 스테이블코인 수집만 실패하면 GitHub Actions는 지난 배포의 스테이블코인 자료를 유지하고 가격은 갱신합니다.
 
 수치·달력·캐시 검증: `python scripts/test_market.py`
 
@@ -23,6 +25,8 @@ BTC·ETH를 1~2년 보유하는 관점에서 일봉·주봉·월봉을 확인하
 - https://github.com/coinmetrics/data
 - https://community-api.coinmetrics.io/v4/timeseries/asset-metrics
 - https://creativecommons.org/licenses/by-nc/4.0/
+- IDMS Stablecoin Beat, [par-supply](https://stablecoinbeat.com/charts/market-cap/), [CC BY 4.0](https://stablecoinbeat.com/terms/). UTC 기준 완료 일자만 필터링하고 대시보드에서 변화율을 계산합니다.
+- BGeometrics, [고래 주소 보유량](https://charts.bgeometrics.com/distribution_coin_whale_dark.html) 및 [BTC 도미넌스](https://charts.bgeometrics.com/bitcoin_dominance_g_dark.html). [비상업 임베드 조건](https://bgeometrics.com/terms/)을 따릅니다.
 
 Coin Metrics Community의 비상업 이용 및 출처 표시 조건을 따릅니다. 원본 데이터를 계산·기간 집계한 값이며 다른 업체의 entity-adjusted 지표와 동일하다고 주장하지 않습니다.
 
@@ -32,11 +36,11 @@ Coin Metrics Community의 비상업 이용 및 출처 표시 조건을 따릅니
 
 ## 실행
 
-start.cmd를 실행한 뒤 http://127.0.0.1:8765 를 엽니다. Python 3만 있으면 됩니다. 인터넷 공개 전의 로컬 주소라 휴대폰에서 그대로 열리지는 않습니다.
+공개 대시보드는 https://tnduf1101-web.github.io/coin-market-dashboard/ 에서 열 수 있습니다. 로컬에서 실행하려면 Python 3가 설치된 PC에서 `start.cmd`를 실행하고 http://127.0.0.1:8765 를 엽니다.
 
 처음 받은 뒤 갱신하지 않으면 저장된 스냅샷을 보여줍니다. 화면의 자료 기준일을 확인하세요. 로컬 서버 실행 자체는 데이터를 갱신하지 않습니다.
 
-이번 버전은 BTC·ETH와 위에 적은 지표를 제공합니다. 고래 보유량, 거래소 순유입, SOPR, 스테이블코인 시총, BTC 도미넌스는 아직 연결하지 않았습니다. ETH의 MVRV·실현가격·NUPL은 미제공이며 채굴 지표는 BTC에만 적용합니다.
+거래소 순유입과 SOPR은 아직 연결하지 않았습니다. ETH의 MVRV·실현가격·NUPL은 미제공이며 채굴 지표는 BTC에만 적용합니다.
 
 ## 무료 공개 배포
 

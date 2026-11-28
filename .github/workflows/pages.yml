@@ -28,9 +28,12 @@ jobs:
           python-version: '3.13'
       - name: Check indicator calculations
         run: python scripts/test_market.py
+      - uses: actions/configure-pages@v5
+        id: pages
       - name: Refresh public market data
         run: python scripts/refresh_web.py
-      - uses: actions/configure-pages@v5
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: web
