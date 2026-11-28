@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#071126" />
+    <link rel="icon" href="data:," />
+    <meta name="description" content="비트코인과 이더리움의 가격, MVRV, 주봉 RSI, 해시리본을 1~2년 보유 관점에서 살펴보는 장기 투자 체크." />
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%EC%9E%A5%EA%B8%B0%20%ED%88%AC%EC%9E%90%20%EC%B2%B4%ED%81%AC%22%2C%22short_name%22%3A%22%ED%88%AC%EC%9E%90%20%EC%B2%B4%ED%81%AC%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23071126%22%2C%22theme_color%22%3A%22%23071126%22%7D" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="vendor/chart.umd.min.js" defer></script>
+    <script src="app.js" defer></script>
+    <title>장기 투자 체크</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문으로 이동</a>
+    <div class="page-shell">
+      <header class="page-header">
+        <span class="accent-line" aria-hidden="true"></span>
+        <h1>장기 투자 체크</h1>
+        <div class="header-meta">
+          <p class="subtitle">1~2년 보유 관점</p>
+          <p class="as-of-label">데이터 기준 <time id="as-of">—</time></p>
+        </div>
+      </header>
+
+      <main id="main">
+        <div id="loading" class="message loading-message" role="status" aria-live="polite">
+          <span class="loading-mark" aria-hidden="true"></span>
+          <p>시장 데이터를 불러오고 있습니다.</p>
+        </div>
+        <div id="error" class="message error-message" role="alert" hidden></div>
+        <noscript><p class="message">시장 데이터와 차트를 보려면 JavaScript를 켜 주세요.</p></noscript>
+
+        <div id="dashboard" hidden>
+          <nav class="asset-tabs" aria-label="코인 선택">
+            <button type="button" data-asset="btc" aria-pressed="true">BTC<span class="sr-only"> 비트코인</span></button>
+            <button type="button" data-asset="eth" aria-pressed="false">ETH<span class="sr-only"> 이더리움</span></button>
+          </nav>
+
+          <div class="dashboard-grid">
+            <section class="price-section" aria-labelledby="price-title">
+              <div class="section-heading">
+                <div>
+                  <p class="section-kicker">PRICE · USD</p>
+                  <h2 id="price-title"><span id="asset-name">BTC</span> 가격</h2>
+                </div>
+                <div class="segmented-control timeframe-tabs" role="group" aria-label="차트 봉 주기">
+                  <button type="button" data-period="daily" aria-pressed="false">일봉</button>
+                  <button type="button" data-period="weekly" aria-pressed="true">주봉</button>
+                  <button type="button" data-period="monthly" aria-pressed="false">월봉</button>
+                </div>
+              </div>
+
+              <div class="price-overview">
+                <div class="price-current">
+                  <p id="price-value" class="price-value">—</p>
+                  <p id="price-note" class="muted">—</p>
+                </div>
+                <dl class="drawdown-stat">
+                  <dt>관측 최고가 대비</dt>
+                  <dd id="drawdown">—</dd>
+                </dl>
+              </div>
+
+              <div class="chart-wrap">
+                <canvas id="price-chart" role="img" aria-label="선택한 코인의 미국 달러 기준 가격 차트" aria-describedby="chart-summary">선택한 코인의 가격 추이입니다. 차트 아래의 설명에서 기간과 관측 수를 확인할 수 있습니다.</canvas>
+              </div>
+
+              <div class="chart-footer">
+                <p id="chart-summary" class="chart-summary" aria-live="polite">—</p>
+                <div class="range-tabs" role="group" aria-label="차트 조회 기간">
+                  <button type="button" data-range="3" aria-pressed="true">3년</button>
+                  <button type="button" data-range="5" aria-pressed="false">5년</button>
+                  <button type="button" data-range="all" aria-pressed="false">전체</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="metrics-section" aria-labelledby="metrics-title">
+              <div class="metrics-heading">
+                <p class="section-kicker">MARKET SIGNALS</p>
+                <h2 id="metrics-title">지금의 시장 상태</h2>
+              </div>
+              <article class="metric-row" aria-labelledby="mvrv-title">
+                <div class="metric-number">
+                  <h3 id="mvrv-title">MVRV</h3>
+                  <p id="mvrv-value" class="metric-value">—</p>
+                </div>
+                <div class="metric-description">
+                  <p id="mvrv-state" class="metric-state">—</p>
+                  <p id="mvrv-note" class="metric-note">—</p>
+                </div>
+              </article>
+              <article class="metric-row" aria-labelledby="rsi-title">
+                <div class="metric-number">
+                  <h3 id="rsi-title">주봉 RSI</h3>
+                  <p id="rsi-value" class="metric-value">—</p>
+                </div>
+                <div class="metric-description">
+                  <p id="rsi-state" class="metric-state">—</p>
+                  <p id="rsi-note" class="metric-note">—</p>
+                </div>
+              </article>
+              <article class="metric-row" aria-labelledby="hash-title">
+                <div class="metric-number">
+                  <h3 id="hash-title">해시리본</h3>
+                  <p id="hash-value" class="metric-value metric-value-text">—</p>
+                </div>
+                <div class="metric-description">
+                  <p id="hash-state" class="metric-state">—</p>
+                  <p id="hash-note" class="metric-note">—</p>
+                </div>
+              </article>
+            </section>
+          </div>
+
+          <p id="data-warning" class="data-warning" hidden>—</p>
+
+          <section class="details-section" aria-label="상세 지표와 데이터 안내">
+            <details class="disclosure">
+              <summary>지표 자세히 보기<img class="disclosure-mark" src="vendor/plus.svg" alt="" /></summary>
+              <div class="disclosure-body">
+                <p class="details-intro">장기 흐름을 살펴보는 보조 지표입니다. 각 지표의 기준과 갱신 시점을 함께 확인하세요.</p>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="상세 지표">
+                  <table class="extra-metrics-table">
+                    <thead><tr><th scope="col">지표</th><th scope="col">값</th><th scope="col">상태</th><th scope="col">설명</th></tr></thead>
+                    <tbody id="extra-metrics"><tr><td colspan="4">—</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="disclosure">
+              <summary>데이터 안내<img class="disclosure-mark" src="vendor/plus.svg" alt="" /></summary>
+              <div class="disclosure-body source-information">
+                <p id="help">가격은 미국 달러(USD) 기준입니다. 바이낸스의 USDT 거래 가격과는 차이가 있을 수 있습니다. 지표는 시장 상태를 설명하며, 매수 점수나 매수·매도 판단을 제공하지 않습니다.</p>
+                <p>MVRV는 가격과 코인의 마지막 이동가격 기반 추정 원가를 비교합니다. RSI는 30 미만·70 초과를 과매도·과매수 참고 구간으로 표시합니다. 해시리본은 채굴 환경을 관찰하며 가격 반전을 확정하지 않습니다.</p>
+                <p>최고가 대비 하락률은 수집된 일별 기준가의 최고값 기준이며 장중 최고가와 다릅니다. 주·월 지표는 완료된 기간만 사용합니다.</p>
+                <dl class="source-date"><dt>데이터 갱신</dt><dd id="source-date">—</dd></dl>
+                <h3 class="source-heading">데이터 출처</h3>
+                <ul id="source-links" class="source-links"></ul>
+              </div>
+            </details>
+          </section>
+        </div>
+      </main>
+
+      <footer class="page-footer"><p>장기 투자 체크 <span aria-hidden="true">·</span> BTC &amp; ETH</p></footer>
+    </div>
+  </body>
+</html>

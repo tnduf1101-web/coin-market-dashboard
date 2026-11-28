@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.playwright-cli/
+output/
+.vercel/
+/.vercelignore
+/vercel.json
+/api/market-data.py
+/design-qa.md
+/market-data.json
+.env
+.env.*
